@@ -466,6 +466,7 @@ kbd{font-family:inherit;font-size:10.5px;font-weight:600;color:var(--muted);back
   <symbol id="i-chart-histogram" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M20 18v3M16 16v5M12 13v8M8 16v5"/><path d="M3 11c6 0 5-5 9-5s3 5 9 5"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></symbol>
   <symbol id="i-clock-hour-4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l3 2"/><path d="M12 7v5"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M17 7L7 17"/><path d="M8 7h9v9"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3M18 15l3-3"/></symbol>
@@ -550,6 +551,8 @@ var APPS = [
   { id:'portfolio', name:'Portfolio Hub', desc:'Dashboard de cartera de los fondos: Fund Overview, Performance, Valuation, Sustainability y Risk.', url:'https://abac1324.github.io/Dashboard/', kind:'propia', icon:'chart-histogram', active:true },
   { id:'rrhh', name:'RRHH · Evaluaciones', desc:'Evaluaciones de desempeño: cascada de junio y 360 de diciembre.', url:'https://abac1324.github.io/RRHH/', kind:'propia', icon:'users', active:true },
   { id:'staffing', name:'Staffing · Registro de horas', desc:'Previsión y horas reales por semana y proyecto. Capacidad del equipo.', url:'https://abac1324.github.io/Staffing/', kind:'propia', icon:'clock-hour-4', active:true },
+  /* Portal IA (Hugo, 11-dic-2026): artifact de Claude en la cuenta de Abac. Para abrirlo hace falta entrar en Claude con la cuenta de Abac. */
+  { id:'portal-ia', name:'Portal IA', desc:'Herramientas de IA del equipo: automatizaciones, skills y prompts revisados, con los pasos para instalarlos.', url:'https://claude.ai/artifact/Jy243WUYzjt6KJ58d3T9bh', kind:'propia', icon:'sparkles', active:true },
   /* Herramientas externas para todo el equipo (Hugo, 23-nov-2026: «ok» a ponerlas; salen de su barra de favoritos).
      eCapital y Dynamo: direcciones que Hugo usó en Mis apps. Factorial y Podio: ESTOY SUPONIENDO la dirección de entrada; confirmar. */
   { id:'factorial', name:'Factorial', desc:'', url:'https://app.factorialhr.com/', kind:'externa', icon:'users', active:true },
@@ -560,9 +563,9 @@ var APPS = [
 /* Equipos (Hugo, 23-nov-2026): cada persona está en uno y ve las apps de su equipo, más las que se le den a ella sola («extra»).
    Los tres de RRHH. Qué apps lleva cada equipo: ESTOY SUPONIENDO (Portfolio Hub para Deal Team y Operations; el resto, todos). */
 var TEAMS = [
-  { id:'deal', name:'Deal Team', apps:['portfolio','rrhh','staffing','factorial','ecapital','podio','dynamo'] },
-  { id:'operations', name:'Operations', apps:['portfolio','rrhh','staffing','factorial','ecapital','podio','dynamo'] },
-  { id:'nest', name:'Nest', apps:['rrhh','staffing','factorial','ecapital','podio','dynamo'] }
+  { id:'deal', name:'Deal Team', apps:['portfolio','rrhh','staffing','portal-ia','factorial','ecapital','podio','dynamo'] },
+  { id:'operations', name:'Operations', apps:['portfolio','rrhh','staffing','portal-ia','factorial','ecapital','podio','dynamo'] },
+  { id:'nest', name:'Nest', apps:['rrhh','staffing','portal-ia','factorial','ecapital','podio','dynamo'] }
 ];
 /* Avisos que escribe un administrador; salen arriba en el inicio hasta su fecha y cada persona puede cerrarlos. El de abajo es un ejemplo. */
 var NOTICES = [];
@@ -571,7 +574,7 @@ var NOTICES = [];
 /*USERS:start*/
 var USERS = [];
 /*USERS:end*/
-var ICONS = ['chart-histogram','users','clock-hour-4','briefcase','file-description','clipboard-list','building','world','mail'];
+var ICONS = ['chart-histogram','users','clock-hour-4','sparkles','briefcase','file-description','clipboard-list','building','world','mail'];
 var TABS = [
   { id:'home', label:'Inicio', icon:'layout-grid', title:'Abac — Aplicaciones' },
   { id:'access', label:'Accesos', icon:'shield-lock', title:'Abac — Accesos', admin:true, grp:'Administración' },
