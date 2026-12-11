@@ -556,6 +556,9 @@ tr.rowlink:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .dow span{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:600;color:var(--muted);background:#fff;transition:background .12s,color .12s,border-color .12s}
 .dow input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
 .dow input:focus-visible+span{outline:2px solid var(--navy);outline-offset:2px}
+.approw.nope .appicon{opacity:.45}
+.approw.nope .info b{color:var(--muted)}
+.approw .pill+.btn{margin-left:8px}
 </style>
 </head>
 <body>
@@ -683,8 +686,8 @@ var USERS = [];
 var ICONS = ['chart-histogram','users','clock-hour-4','sparkles','calendar','coin','clipboard-list','database','briefcase','file-description','building','chart-pie','cloud','message','target','link','world','mail'];
 var TABS = [
   { id:'home', label:'Inicio', icon:'layout-grid', title:'Abac — Aplicaciones' },
-  { id:'apps', label:'Aplicaciones', icon:'apps', title:'Abac — Gestionar aplicaciones', admin:true, grp:'Administración' },
-  { id:'people', label:'Personas', icon:'users-group', title:'Abac — Personas', admin:true },
+  { id:'apps', label:'Aplicaciones', icon:'apps', title:'Abac — Todas las aplicaciones' },
+  { id:'people', label:'Personas', icon:'users-group', title:'Abac — Personas', admin:true, grp:'Administración' },
   { id:'notices', label:'Avisos', icon:'speakerphone', title:'Abac — Avisos', admin:true }
 ];
 var STATE = { viewer: USERS[0] ? USERS[0].email : '', tab:'home', q:'' };
@@ -757,7 +760,7 @@ function daysText(n){ var d = (n.days || []).slice().sort(); if (!d.length) retu
 function forText(n){ if (n.team === '@app') { var a = appById(n.app); return 'Quien tenga ' + (a ? shortOf(a) : 'la app'); } var t = n.team ? teamById(n.team) : null; return t ? t.name : 'Todo Abac'; }
 function fmtExp(v){ return /^\d{4}-/.test(v || '') ? fmtDate(v) : (v || '—'); }
 function visibleApps(u){ return APPS.filter(function(a){ return canSee(u, a); }); }
-function currentTab(){ var u = viewer(); if (!TABS.some(function(t){ return t.id === STATE.tab && (!t.admin || u.admin); })) STATE.tab = 'home'; return TABS.filter(function(t){ return t.id === STATE.tab; })[0]; }
+function currentTab(){ var u = viewer(); if (!TABS.some(function(t){ return t.id === STATE.tab && (!t.admin || u.admin); })) STATE.tab = 'home'; TABS[1].title = u.admin ? 'Abac — Gestionar aplicaciones' : 'Abac — Todas las aplicaciones'; return TABS.filter(function(t){ return t.id === STATE.tab; })[0]; }
 
 /* Todo lo que una persona puede abrir: las apps de Abac que tiene asignadas y sus enlaces de «Mis apps» */
 function itemsOf(u){
@@ -779,16 +782,16 @@ function navItemHTML(it, pinned){
     '<span class="nl">' + esc(it.short || it.name) + '</span><span class="st" data-st="' + esc(it.url) + '"></span>' +
     (pinned ? '<span class="grip" title="Arrastra para ordenar" aria-hidden="true">' + ic('grip-vertical') + '</span>' : ic('arrow-up-right').replace('class="ti"', 'class="ti ext"')) + '</a>';
 }
-function tabHTML(t){ var n = t.id === 'apps' ? pendProps().length : t.id === 'notices' ? NOTICES.filter(noticeActive).length : 0;
+function tabHTML(t){ var n = t.id === 'apps' ? (viewer().admin ? pendProps().length : 0) : t.id === 'notices' ? NOTICES.filter(noticeActive).length : 0;
   return '<a href="#" class="' + (STATE.tab === t.id ? 'active' : '') + '" data-tab="' + t.id + '" data-tip="' + esc(t.label) + '">' + ic(t.icon) + '<span class="nl">' + esc(t.label) + '</span>' + (n ? '<span class="badge" title="' + (t.id === 'apps' ? 'Propuestas por revisar' : 'Avisos activos') + '">' + n + '</span>' : '') + '</a>'; }
 function navHTML(){
   /* Sin «Recientes» (Hugo, 11-dic-2026): repetían el inicio. Siguen en el buscador. */
   var u = viewer(), pins = pinnedItems(u);
-  var html = tabHTML(TABS[0]);
+  var html = tabHTML(TABS[0]) + tabHTML(TABS[1]);
   html += '<div class="grp">Fijadas</div>' + (pins.length
     ? '<div class="pinlist" id="pinlist">' + pins.map(function(it){ return navItemHTML(it, true); }).join('') + '</div>'
     : '<div class="navhint">Marca con ' + ic('star') + ' las apps que más uses y te saldrán aquí, en el orden que quieras.</div>');
-  TABS.slice(1).forEach(function(t){ if (t.admin && !u.admin) return; if (t.grp) html += '<div class="grp">' + esc(t.grp) + '</div>'; html += tabHTML(t); });
+  TABS.slice(2).forEach(function(t){ if (t.admin && !u.admin) return; if (t.grp) html += '<div class="grp">' + esc(t.grp) + '</div>'; html += tabHTML(t); });
   return html;
 }
 function userboxHTML(){
@@ -801,7 +804,7 @@ function userboxHTML(){
 }
 function topactHTML(){
   if (STATE.tab === 'notices') return '<button class="btn pri" type="button" data-go="notice-new" title="Nuevo aviso">' + ic('plus') + '<span class="lbl">Nuevo aviso</span></button>';
-  if (STATE.tab === 'apps') return '<button class="btn pri" type="button" data-go="app-new" title="Nueva aplicación">' + ic('plus') + '<span class="lbl">Nueva aplicación</span></button>';
+  if (STATE.tab === 'apps' && viewer().admin) return '<button class="btn pri" type="button" data-go="app-new" title="Nueva aplicación">' + ic('plus') + '<span class="lbl">Nueva aplicación</span></button>';
   if (STATE.tab === 'people') return REAL_MODE ? '' : '<button class="btn pri" type="button" data-go="user-new" title="Añadir persona">' + ic('user-plus') + '<span class="lbl">Añadir persona</span></button>';
   return '<button class="btn" type="button" data-go="link-new" title="Añadir a mis apps">' + ic('plus') + '<span class="lbl">Añadir a mis apps</span></button>';
 }
@@ -855,6 +858,7 @@ function homeHTML(){
 function teamOptions(sel){ return '<option value=""' + (!sel ? ' selected' : '') + '>' + (REAL_MODE ? 'Según RRHH' : 'Sin equipo') + '</option>' + TEAMS.map(function(t){ return '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); }
 /* Aplicaciones (Hugo, 11-dic-2026): una lista; al pulsar una se abre todo lo suyo, también quién la ve. Sustituye a «Catálogo de apps» y a Accesos › Equipos. */
 function appsHTML(){
+  if (!viewer().admin) return appsAllHTML();
   var html = '', pend = pendProps();
   if (pend.length) html += '<div class="card"><h3>' + ic('send') + 'Propuestas del equipo<span class="r">' + pend.length + '</span></h3>' + pend.map(function(p){
     var who = USERS.filter(function(u){ return u.email === p.email; })[0];
@@ -869,6 +873,24 @@ function appsHTML(){
       (list.length ? '' : '<div class="empty"><div class="t">Ninguna todavía</div><div class="d">Añádela con «Nueva aplicación».</div></div>') + '</div>';
   });
   html += '<div class="alert info" style="margin-top:16px">' + ic('info-circle') + '<div>Cada app la ve <b>todo Abac</b>, <b>unos equipos</b> o <b>unas personas</b>. Para dar o quitar una app a alguien en concreto, entra en <b>Personas</b>. Los administradores ven en su inicio lo mismo que cualquiera; aquí, todo. Los permisos <b>dentro</b> de cada aplicación se siguen gestionando en ella.</div></div>';
+  return html;
+}
+/* Todas las apps de Abac para quien no administra (Hugo, 11-dic-2026: «que todo el mundo pueda ver todas las apps que hay»).
+   El inicio sigue enseñando solo las suyas. */
+function appsAllHTML(){
+  var u = viewer(), html = '';
+  [['propia', 'Apps de Abac', 'Hechas por Abac. Se entra con la cuenta de Microsoft.'], ['externa', 'Herramientas', 'De fuera. Cada uno entra con el acceso que ya tenga allí.']].forEach(function(g){
+    var list = APPS.filter(function(a){ return audOf(a) !== 'off' && (a.kind === 'externa' ? 'externa' : 'propia') === g[0]; });
+    if (!list.length) return;
+    html += '<div class="card"' + (html ? ' style="margin-top:16px"' : '') + '><h3>' + esc(g[1]) + '<span class="r">' + list.length + '</span></h3><div class="mut sm" style="margin:-6px 0 8px">' + esc(g[2]) + '</div>' + list.map(function(a){
+      var mine = canSee(u, a);
+      return '<div class="approw' + (mine ? '' : ' nope') + '"><div class="appicon' + (a.kind === 'externa' ? ' ext' : '') + '">' + ic(a.icon) + '</div>' +
+        '<div class="info"><b>' + esc(a.name) + '</b><span>' + esc(a.desc || '') + '</span></div>' +
+        (mine ? '<span class="pill ok">La tienes</span><a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '">Abrir</a>'
+              : '<span class="pill gray" title="Pídesela a un administrador">Sin acceso</span>') + '</div>'; }).join('') + '</div>';
+  });
+  if (!html) html = '<div class="card"><div class="empty"><div class="t">Todavía no hay aplicaciones</div></div></div>';
+  html += '<div class="alert info" style="margin-top:16px">' + ic('info-circle') + '<div>Aquí están <b>todas</b> las aplicaciones de Abac. En tu inicio salen las que tienes. Si necesitas una que no tienes, pídesela a un administrador.</div></div>';
   return html;
 }
 /* Personas: una lista; al pulsar a alguien, su ficha con todas las apps y por qué las ve. Sustituye a Accesos › Personas. */
@@ -1183,8 +1205,8 @@ function loadAll(){
     var pr = r[6][0] || {}; PREFS = {}; PREFS[ME.email] = { pins:pr.pins || [], recent:pr.recent || [], dismissed:pr.dismissed || [] };
     var mine = r[7].filter(function(m){ return m.email === ME.email; })[0] || {};
     if (!ME.admin) {
-      /* Quien no administra solo recibe de la base de datos las apps que puede ver: todas las cargadas son suyas */
-      USERS = [{ email:ME.email, name:ME.name, position:ME.position, admin:false, team:ME.team, extra:APPS.map(function(a){ return a.id; }), blocked:[], last:'ahora' }];
+      /* Quien no administra recibe todas las apps encendidas (pestaña Aplicaciones); las suyas salen de su equipo y sus excepciones, igual que en la base de datos */
+      USERS = [{ email:ME.email, name:ME.name, position:ME.position, admin:false, team:ME.team, extra:mine.extra || [], blocked:mine.blocked || [], last:'ahora' }];
       STATE.viewer = ME.email; return;
     }
     return q(SB.rpc('directory')).then(function(d){
