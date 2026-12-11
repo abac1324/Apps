@@ -454,6 +454,52 @@ kbd{font-family:inherit;font-size:10.5px;font-weight:600;color:var(--muted);back
 .mycard .lt .ti{font-size:17px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{.sidebar,.topbar,.footer,.btn{display:none!important}}
+/* ===== Inicio «sencillo» (Hugo, 11-dic-2026): una idea por bloque, titulares cortos, la app protagonista, siempre Abrir + Fijar, mucho blanco, todo a lo ancho ===== */
+/* Todo a lo ancho (Hugo, 11-dic-2026): sin ancho máximo, como el resto de la app */
+.px-hero{margin:18px 0 44px}
+.px-hero h2{margin:0;font-size:44px;line-height:1.04;letter-spacing:-.035em;color:var(--ink);font-weight:800}
+.px-hero h2 span{display:block;font-weight:400;color:var(--ink)}
+.px-hero p{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.px-hero p b{color:var(--ink);font-weight:600}
+.px-h{margin:48px 0 18px;font-size:24px;letter-spacing:-.025em;color:var(--ink);font-weight:800}
+.px-h span{font-weight:400}
+.px-h small{display:block;margin-top:4px;font-size:13px;letter-spacing:0;font-weight:400;color:var(--muted)}
+.px-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.px-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 28px 32px;background:#fff;border:1px solid var(--line-2);border-radius:14px;box-shadow:0 1px 2px rgba(14,33,80,.04);transition:box-shadow var(--d2),transform var(--d2) var(--ease)}
+.px-card:hover{box-shadow:0 10px 30px rgba(14,33,80,.08);transform:translateY(-2px)}
+.px-card .cover{position:absolute;inset:0;border-radius:inherit;z-index:1}
+.px-icon{width:72px;height:72px;border-radius:18px;background:var(--navy);color:#fff;display:grid;place-items:center;margin-bottom:22px}
+.px-icon svg,.px-icon .ti{width:34px;height:34px;font-size:34px}
+.px-name{font-size:24px;font-weight:800;letter-spacing:-.025em;color:var(--ink);line-height:1.15}
+.px-name .st{width:8px;height:8px;border-radius:50%;margin-left:8px;vertical-align:4px;display:none}
+.px-name .st.ok,.px-name .st.down{display:inline-block}
+.px-name .st.ok{background:var(--ok,#0e9aab)}.px-name .st.down{background:#d64545}
+.px-tag{margin-top:6px;font-size:15px;color:var(--text)}
+.px-btns{position:relative;z-index:2;display:flex;gap:10px;justify-content:center;margin-top:26px}
+.px-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 18px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--navy);cursor:pointer;background:#fff;color:var(--navy);font-family:inherit;text-decoration:none}
+.px-btn.pri{background:var(--navy);color:#fff}
+.px-btn.pri:hover{background:var(--navy-3)}
+.px-btn:not(.pri):hover{background:var(--info-soft,#eef2fa)}
+.px-btn svg{width:14px;height:14px}
+.px-card.add{background:transparent;border:1.5px dashed var(--line);box-shadow:none;justify-content:center;color:var(--muted)}
+.px-card.add:hover{background:#fff;transform:none}
+.px-card.add .px-icon{background:var(--info-soft,#eef2fa);color:var(--navy)}
+.px-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.px-tool{position:relative;display:flex;align-items:center;gap:14px;padding:18px 20px;background:#fff;border:1px solid var(--line-2);border-radius:12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;transition:box-shadow var(--d2)}
+.px-tool:hover{box-shadow:0 6px 18px rgba(14,33,80,.07)}
+.px-tool .lt{width:40px;height:40px;border-radius:10px;background:var(--info-soft,#eef2fa);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:0 0 40px}
+.px-tool .lt svg{width:20px;height:20px}
+.px-tool .acts{margin-left:auto;display:flex;gap:2px;position:relative;z-index:2;opacity:0;transition:opacity var(--d2)}
+.px-tool:hover .acts,.px-tool:focus-within .acts{opacity:1}
+@media(hover:none){.px-tool .acts{opacity:1}}
+.px-tool.add{background:transparent;border:1.5px dashed var(--line);color:var(--muted);font-weight:600;cursor:pointer;font-family:inherit;text-align:left}
+.notices{margin:0 0 8px}
+@media(max-width:760px){
+  .px-hero{margin:6px 0 30px}.px-hero h2{font-size:32px}
+  .px-h{margin-top:36px;font-size:21px}
+  .px-grid{grid-template-columns:1fr;gap:16px}
+  .px-card{padding:34px 22px 26px}
+}
 </style>
 </head>
 <body>
@@ -666,48 +712,49 @@ function topactHTML(){
        : STATE.tab === 'apps' ? '<button class="btn pri" type="button" data-go="app-new" title="Nueva aplicación">' + ic('plus') + '<span class="lbl">Nueva aplicación</span></button>'
        : '<button class="btn" type="button" data-go="link-new" title="Añadir a mis apps">' + ic('plus') + '<span class="lbl">Añadir a mis apps</span></button>';
 }
+/* Inicio «sencillo» (Hugo, 11-dic-2026, a partir del análisis de la web de Apple). Versión anterior: git tag antes-estilo-sencillo
+   y 3 - Versiones anteriores/2026-12-11 antes del estilo sencillo/. */
+function pxName(a){ return a.name.split(' · ')[0]; }
+function pxTag(a){
+  var p = a.name.split(' · ');
+  if (p.length > 1) return p[1];
+  var d = (a.desc || '').split(/[:.]/)[0];
+  return d.length > 48 ? d.slice(0, 46).replace(/\s+\S*$/, '') + '…' : d;
+}
+function pxPin(u, id, name){ var on = isPinned(u, id);
+  return '<button type="button" class="px-btn" data-pin="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Quitar ' : 'Fijar ') + esc(name) + '">' + ic('star') + (on ? 'Fijada' : 'Fijar') + '</button>'; }
 function homeHTML(){
-  var u = viewer(); var all = visibleApps(u); var apps = all.filter(function(a){ return a.kind !== 'externa'; }); var tools = all.filter(function(a){ return a.kind === 'externa'; }); var first = u.name.split(' ')[0];
-  var html = '<div class="row" style="margin-bottom:22px;gap:14px;align-items:flex-start"><div class="avatar lg">' + esc(ini(u.name)) + '</div><div><div class="hd">Hola, ' + esc(first) + '</div><div class="mut">' +
-    (apps.length ? 'Tienes acceso a ' + apps.length + (apps.length === 1 ? ' aplicación' : ' aplicaciones') + '. Se abren con tu sesión de Microsoft, sin volver a escribir la contraseña.' : 'Todavía no tienes aplicaciones asignadas.') + '</div></div></div>';
+  var u = viewer(); var all = visibleApps(u);
+  var apps = all.filter(function(a){ return a.kind !== 'externa'; }); var tools = all.filter(function(a){ return a.kind === 'externa'; });
+  var first = u.name.split(' ')[0];
+  var html = '<div class="px-hero"><h2>Hola, ' + esc(first) + '.<span>Todo Abac, en un clic.</span></h2>' +
+    '<p>' + (apps.length ? 'Entras con tu cuenta de <b>Microsoft</b>. Sin contraseñas.' : 'Todavía no tienes aplicaciones. Pídelas a un administrador.') + '</p></div>';
   var nts = noticesFor(u);
   if (nts.length) html += '<div class="notices">' + nts.map(function(n){ var a = n.app ? appById(n.app) : null; var see = a && canSee(u, a);
     return '<div class="notice" role="status"><span class="ni">' + ic('speakerphone') + '</span><div class="nt">' + esc(n.text) +
-      (see ? '<a class="napp" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '">Abrir ' + esc(a.name.split(' · ')[0]) + '</a>' : '') + '</div>' +
+      (see ? '<a class="napp" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '">Abrir ' + esc(pxName(a)) + '</a>' : '') + '</div>' +
       '<button type="button" class="btn icobtn" data-dismiss="' + esc(n.id) + '" title="Cerrar este aviso" aria-label="Cerrar este aviso">' + ic('x') + '</button></div>'; }).join('') + '</div>';
-  html += '<div class="res-sub">Aplicaciones de Abac</div>';
-  if (!apps.length && !u.admin) {
-    return html + '<div class="card"><div class="empty"><div class="ic">' + ic('lock') + '</div><div class="t">Sin aplicaciones asignadas</div><div class="d">Un administrador tiene que darte acceso. Escribe a hugo.mengual@abaccapital.com.</div></div></div>' + toolsHTML(u, tools) + myLinksHTML(u);
+  if (apps.length || u.admin) {
+    html += '<div class="px-h">Aplicaciones.</div><div class="px-grid stagger">' + apps.map(function(a){
+      return '<div class="px-card"><a class="cover" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '" aria-label="Abrir ' + esc(a.name) + '" tabindex="-1"></a>' +
+        '<div class="px-icon">' + ic(a.icon) + '</div>' +
+        '<div class="px-name">' + esc(pxName(a)) + '<span class="st" data-st="' + esc(a.url) + '"></span></div>' +
+        '<div class="px-tag">' + esc(pxTag(a)) + '</div>' +
+        '<div class="px-btns"><a class="px-btn pri" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '">Abrir</a>' + pxPin(u, 'app:' + a.id, a.name) + '</div></div>';
+    }).join('') +
+    (u.admin ? '<a class="px-card add" href="#" data-go="app-new"><div class="px-icon">' + ic('plus') + '</div><div class="px-name" style="font-size:18px">Añadir app</div><div class="px-tag">Para el equipo.</div></a>' : '') + '</div>';
   }
-  html += '<div class="apps stagger">' + apps.map(function(a){
-    return '<div class="appcard"><a class="cover" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '" aria-label="Abrir ' + esc(a.name) + '"></a>' +
-      starBtn(u, 'app:' + a.id, a.name) +
-      '<div class="appicon">' + ic(a.icon) + '</div>' +
-      '<div><div class="an">' + esc(a.name) + '<span class="st" data-st="' + esc(a.url) + '"></span></div><div class="ad">' + esc(a.desc) + '</div></div>' +
-      '<div class="ao">Abrir ' + ic('arrow-up-right') + (a.kind === 'externa' ? '<span class="pill gray">Externa</span>' : '') + '</div></div>';
-  }).join('') +
-  (u.admin ? '<a class="appcard add" href="#" data-go="app-new"><div class="appicon">' + ic('plus') + '</div><div><b>Añadir al catálogo</b><span>Para el equipo, sin tocar código</span></div></a>' : '') +
-  '</div>';
-  return html + toolsHTML(u, tools) + myLinksHTML(u);
-}
-/* Herramientas externas que el administrador pone para el equipo: tarjetas compactas, como Mis apps */
-function toolsHTML(u, tools){
-  if (!tools.length) return '';
-  return '<div class="res-sub">Herramientas de Abac <span class="res-note">· enlaces externos; entras con tu acceso de cada una</span></div><div class="apps mine stagger">' + tools.map(function(a){
-    return '<div class="mycard"><a class="cover" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '" aria-label="Abrir ' + esc(a.name) + '"></a>' +
-      '<span class="lt">' + ic(a.icon) + '</span><span class="tx"><b>' + esc(a.name) + (isPinned(u, 'app:' + a.id) ? '<span class="pinmark" title="Fijada">' + ic('star') + '</span>' : '') + '</b><span>' + esc(hostOf(a.url)) + '</span></span>' +
-      '<span class="acts">' + starBtn(u, 'app:' + a.id, a.name) + '</span></div>';
-  }).join('') + '</div>';
-}
-function myLinksHTML(u){
+  if (tools.length) html += '<div class="px-h">Herramientas.</div><div class="px-tools stagger">' + tools.map(function(a){
+    return '<div class="px-tool"><a class="cover" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '" aria-label="Abrir ' + esc(a.name) + '" style="position:absolute;inset:0;z-index:1;border-radius:inherit"></a>' +
+      '<span class="lt">' + ic(a.icon) + '</span>' + esc(a.name) + '<span class="acts">' + starBtn(u, 'app:' + a.id, a.name) + '</span></div>'; }).join('') + '</div>';
   var ml = myLinks(u);
-  return '<div class="res-sub">Mis apps <span class="res-note">· solo las ves tú</span></div><div class="apps mine stagger">' + ml.map(function(l){
-    return '<div class="mycard"><a class="cover" href="' + esc(l.url) + '" target="_blank" rel="noopener" data-open="link:' + esc(l.id) + '" aria-label="Abrir ' + esc(l.name) + '"></a>' +
-      '<span class="lt">' + esc(l.name.charAt(0).toUpperCase()) + '</span><span class="tx"><b>' + esc(l.name) + (isPinned(u, 'link:' + l.id) ? '<span class="pinmark" title="Fijada">' + ic('star') + '</span>' : '') + '</b><span>' + esc(hostOf(l.url)) + '</span></span>' +
+  html += '<div class="px-h">Mis apps.<small>Solo las ves tú.</small></div><div class="px-tools stagger">' + ml.map(function(l){
+    return '<div class="px-tool"><a class="cover" href="' + esc(l.url) + '" target="_blank" rel="noopener" data-open="link:' + esc(l.id) + '" aria-label="Abrir ' + esc(l.name) + '" style="position:absolute;inset:0;z-index:1;border-radius:inherit"></a>' +
+      '<span class="lt">' + esc(l.name.charAt(0).toUpperCase()) + '</span>' + esc(l.name) +
       '<span class="acts">' + starBtn(u, 'link:' + l.id, l.name) + '<button type="button" class="btn icobtn" data-link-edit="' + esc(l.id) + '" title="Editar" aria-label="Editar ' + esc(l.name) + '">' + ic('pencil') + '</button>' +
-      '<button type="button" class="btn icobtn" data-link-remove="' + esc(l.id) + '" title="Quitar" aria-label="Quitar ' + esc(l.name) + '">' + ic('x') + '</button></span></div>';
-  }).join('') +
-  '<button type="button" class="mycard add" data-go="link-new"><span class="lt">' + ic('plus') + '</span><span class="tx"><b>Añadir a mis apps</b><span>' + (ml.length ? 'Otro enlace con el nombre que quieras' : 'Cualquier web externa, con el nombre que quieras') + '</span></span></button></div>';
+      '<button type="button" class="btn icobtn" data-link-remove="' + esc(l.id) + '" title="Quitar" aria-label="Quitar ' + esc(l.name) + '">' + ic('x') + '</button></span></div>'; }).join('') +
+    '<button type="button" class="px-tool add" data-go="link-new"><span class="lt">' + ic('plus') + '</span>Añadir</button></div>';
+  return html;
 }
 function accHeadHTML(){
   return '<div class="acc-head"><div class="rb" role="tablist" aria-label="Ver accesos por"><button type="button" role="tab" data-accview="people" class="' + (STATE.accView === 'people' ? 'on' : '') + '" aria-selected="' + (STATE.accView === 'people') + '">Personas</button>' +
