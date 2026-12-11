@@ -550,6 +550,12 @@ tr.rowlink:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .ptag.no{color:var(--faint)}
 .btn.danger{color:var(--bad)}
 @media(max-width:760px){.audopts{grid-template-columns:1fr 1fr}.modal .three{grid-template-columns:1fr}}
+.dows{display:flex;gap:6px;flex-wrap:wrap}
+.dow{position:relative;cursor:pointer}
+.dow input{position:absolute;opacity:0;pointer-events:none}
+.dow span{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:600;color:var(--muted);background:#fff;transition:background .12s,color .12s,border-color .12s}
+.dow input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.dow input:focus-visible+span{outline:2px solid var(--navy);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -739,7 +745,16 @@ function pendProps(){ return PROPOSALS.filter(function(p){ return p.status === '
 function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function fmtDate(iso){ var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; }
 function noticeActive(n){ return !n.until || n.until >= todayISO(); }
-function noticesFor(u){ var dis = prefsOf(u).dismissed || []; return NOTICES.filter(function(n){ return noticeActive(n) && (!n.team || n.team === u.team) && dis.indexOf(n.id) < 0; }); }
+function isoDow(){ var d = new Date().getDay(); return d === 0 ? 7 : d; }
+function repeats(n){ return !!(n.days && n.days.length); }
+function noticeToday(n){ return noticeActive(n) && (!repeats(n) || n.days.indexOf(isoDow()) >= 0); }
+function dismissKey(n){ return repeats(n) ? n.id + '@' + todayISO() : n.id; }
+function noticeFor(u, n){ if (n.team === '@app') { var a = appById(n.app); return !!a && canSee(u, a); } return !n.team || n.team === u.team; }
+function noticesFor(u){ var dis = prefsOf(u).dismissed || []; return NOTICES.filter(function(n){ return noticeToday(n) && noticeFor(u, n) && dis.indexOf(n.id) < 0 && dis.indexOf(dismissKey(n)) < 0; }); }
+var DOW = ['L','M','X','J','V','S','D'], DOWL = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+function daysText(n){ var d = (n.days || []).slice().sort(); if (!d.length) return ''; if (d.join() === '1,2,3,4,5') return 'Cada día laborable'; if (d.length === 7) return 'Todos los días';
+  var w = d.map(function(x){ return DOWL[x - 1]; }); return 'Cada ' + (w.length > 1 ? w.slice(0, -1).join(', ') + ' y ' + w[w.length - 1] : w[0]); }
+function forText(n){ if (n.team === '@app') { var a = appById(n.app); return 'Quien tenga ' + (a ? shortOf(a) : 'la app'); } var t = n.team ? teamById(n.team) : null; return t ? t.name : 'Todo Abac'; }
 function fmtExp(v){ return /^\d{4}-/.test(v || '') ? fmtDate(v) : (v || '—'); }
 function visibleApps(u){ return APPS.filter(function(a){ return canSee(u, a); }); }
 function currentTab(){ var u = viewer(); if (!TABS.some(function(t){ return t.id === STATE.tab && (!t.admin || u.admin); })) STATE.tab = 'home'; return TABS.filter(function(t){ return t.id === STATE.tab; })[0]; }
@@ -881,11 +896,11 @@ function peopleHTML(){
 function noticesHTML(){
   var html = '<div class="card"><h3>Avisos en el inicio<span class="r">' + NOTICES.filter(noticeActive).length + ' activos</span></h3>';
   html += NOTICES.map(function(n){ var a = n.app ? appById(n.app) : null, t = n.team ? teamById(n.team) : null, act = noticeActive(n);
-    return '<div class="approw' + (act ? '' : ' off') + '"><div class="appicon">' + ic('speakerphone') + '</div><div class="info"><b style="font-weight:600">' + esc(n.text) + '</b>' +
-      '<div class="nmeta"><span class="pill ' + (act ? 'ok' : 'bad') + '">' + (act ? 'Hasta el ' + fmtDate(n.until) : 'Caducó el ' + fmtDate(n.until)) + '</span><span class="pill gray">' + (t ? esc(t.name) : 'Todo Abac') + '</span>' + (a ? '<span class="pill">' + esc(shortOf(a)) + '</span>' : '') + '</div></div>' +
+    return '<div class="approw' + (act ? '' : ' off') + '"><div class="appicon">' + ic(repeats(n) ? 'calendar' : 'speakerphone') + '</div><div class="info"><b style="font-weight:600">' + esc(n.text) + '</b>' +
+      '<div class="nmeta">' + (repeats(n) ? '<span class="pill ok">' + esc(daysText(n)) + '</span>' : '') + '<span class="pill ' + (act ? (repeats(n) ? 'gray' : 'ok') : 'bad') + '">' + (!n.until ? 'Sin fecha de fin' : act ? 'Hasta el ' + fmtDate(n.until) : 'Caducó el ' + fmtDate(n.until)) + '</span><span class="pill gray">' + esc(forText(n)) + '</span>' + (a ? '<span class="pill">' + esc(shortOf(a)) + '</span>' : '') + '</div></div>' +
       '<button type="button" class="btn sm" data-notice-edit="' + n.id + '">' + ic('pencil') + ' Editar</button><button type="button" class="btn sm ghost" data-notice-remove="' + n.id + '" title="Quitar el aviso">' + ic('x') + '</button></div>'; }).join('');
-  if (!NOTICES.length) html += '<div class="empty"><div class="ic">' + ic('speakerphone') + '</div><div class="t">No hay avisos</div><div class="d">Escribe uno con «Nuevo aviso»: sale en el inicio de quien elijas hasta la fecha que pongas.</div></div>';
-  html += '</div><div class="alert info" style="margin-top:16px">' + ic('info-circle') + '<div>Cada persona puede cerrar un aviso en su inicio; deja de verlo ella sola. Al pasar la fecha, desaparece para todos.</div></div>';
+  if (!NOTICES.length) html += '<div class="empty"><div class="ic">' + ic('speakerphone') + '</div><div class="t">No hay avisos</div><div class="d">Escribe uno con «Nuevo aviso»: sale en el inicio de quien elijas, hasta una fecha o los días de la semana que marques.</div></div>';
+  html += '</div><div class="alert info" style="margin-top:16px">' + ic('info-circle') + '<div>Cada persona puede cerrar un aviso en su inicio y deja de verlo ella sola; si el aviso se repite, lo cierra solo por ese día. Al pasar la fecha de fin, desaparece para todos.</div></div>';
   return html;
 }
 function contentHTML(){ var t = currentTab(); return '<div class="page">' + (t.id === 'people' ? peopleHTML() : t.id === 'apps' ? appsHTML() : t.id === 'notices' ? noticesHTML() : homeHTML()) + '</div>'; }
@@ -1142,7 +1157,7 @@ var DB = {
   member: function(u){ return dbDo(SB.from('members').upsert({ email:u.email, team:u.team || null, is_admin:!!u.admin, extra:u.extra || [], blocked:u.blocked || [], expires_on:/^\d{4}-/.test(u.expires || '') ? u.expires : null, updated_at:new Date().toISOString() })); },
   propose: function(p){ if (!REAL_MODE) return; return dbDo(SB.from('proposals').insert({ email:ME.email, name:p.name, url:p.url, why:p.why || '' }).select().single()).then(function(r){ if (r && r.data) p.id = r.data.id; }); },
   propSet: function(p){ return dbDo(SB.from('proposals').update({ status:p.status, decided_by:ME ? ME.email : null, decided_at:new Date().toISOString() }).eq('id', p.id)); },
-  notice: function(n){ var row = { text:n.text, team_id:n.team || null, app_id:n.app || null, visible_until:n.until, created_by:ME.email };
+  notice: function(n){ var row = { text:n.text, team_id:n.team && n.team !== '@app' ? n.team : null, for_app:n.team === '@app', weekdays:n.days || [], app_id:n.app || null, visible_until:n.until || null, created_by:ME.email };
     if (/^n\d+$/.test(n.id)) return dbDo(SB.from('notices').insert(row).select().single()).then(function(r){ if (r && r.data) { n.id = r.data.id; render(); } });
     return dbDo(SB.from('notices').update(row).eq('id', n.id)); },
   noticeDel: function(id){ return dbDo(SB.from('notices').delete().eq('id', id)); }
@@ -1163,7 +1178,7 @@ function loadAll(){
     APPS = r[1].map(function(a){ return { id:a.id, name:a.name, short:a.short_name || '', desc:a.description, url:a.url, kind:a.kind, icon:a.icon, audience:a.active === false ? 'off' : (a.audience || 'teams'), sort:a.sort_order }; });
     PROPOSALS = r[8].map(function(p){ return { id:p.id, email:p.email, name:p.name, url:p.url, why:p.why || '', status:p.status || 'pend' }; });
     TEAMS = r[2].map(function(t){ return { id:t.id, name:t.name, apps:r[3].filter(function(x){ return x.team_id === t.id; }).map(function(x){ return x.app_id; }) }; });
-    NOTICES = r[4].map(function(n){ return { id:n.id, text:n.text, team:n.team_id || '', app:n.app_id || '', until:n.visible_until }; });
+    NOTICES = r[4].map(function(n){ return { id:n.id, text:n.text, team:n.for_app ? '@app' : n.team_id || '', app:n.app_id || '', until:n.visible_until || '', days:n.weekdays || [] }; });
     MYLINKS = {}; MYLINKS[ME.email] = r[5].map(function(l){ return { id:l.id, name:l.name, url:l.url }; });
     var pr = r[6][0] || {}; PREFS = {}; PREFS[ME.email] = { pins:pr.pins || [], recent:pr.recent || [], dismissed:pr.dismissed || [] };
     var mine = r[7].filter(function(m){ return m.email === ME.email; })[0] || {};
@@ -1356,24 +1371,26 @@ function newUser(){
 
 /* ----- Equipos y avisos ----- */
 function noticeForm(n){
-  n = n || { text:'', app:'', team:'', until:'' };
+  n = n || { text:'', app:'', team:'', until:'', days:[] }; var nd = n.days || [];
   return '<form id="mform"><div class="fields">' +
     '<div class="field"><label for="n-text">Texto</label><textarea id="n-text" name="text" maxlength="200" placeholder="Lo que quieres que vea el equipo al entrar">' + esc(n.text) + '</textarea></div>' +
-    '<div class="two"><div class="field"><label for="n-team">Para</label><select id="n-team" name="team" class="inp"><option value="">Todo Abac</option>' + TEAMS.map(function(t){ return '<option value="' + t.id + '"' + (n.team === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="two"><div class="field"><label for="n-team">Para</label><select id="n-team" name="team" class="inp"><option value="">Todo Abac</option><option value="@app"' + (n.team === '@app' ? ' selected' : '') + '>Quien tenga la app relacionada</option>' + TEAMS.map(function(t){ return '<option value="' + t.id + '"' + (n.team === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></div>' +
     '<div class="field"><label for="n-app">App relacionada (opcional)</label><select id="n-app" name="app" class="inp"><option value="">Ninguna</option>' + APPS.filter(function(a){ return audOf(a) !== 'off'; }).map(function(a){ return '<option value="' + a.id + '"' + (n.app === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div></div>' +
-    '<div class="field"><label for="n-until">Visible hasta</label><input type="date" id="n-until" name="until" value="' + esc(n.until) + '" min="' + todayISO() + '"></div>' +
-    '<div class="hint">Si eliges una app, el aviso lleva un enlace para abrirla (solo a quien tenga acceso).</div></div></form>';
+    '<div class="field"><label>Se repite estos días <span class="mut sm">(opcional)</span></label><div class="dows">' + DOW.map(function(l, i){ return '<label class="dow"><input type="checkbox" name="days" value="' + (i + 1) + '"' + (nd.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span title="' + DOWL[i] + '">' + l + '</span></label>'; }).join('') + '</div></div>' +
+    '<div class="field"><label for="n-until">Visible hasta <span class="mut sm">(si se repite, puedes dejarlo en blanco)</span></label><input type="date" id="n-until" name="until" value="' + esc(n.until || '') + '" min="' + todayISO() + '"></div>' +
+    '<div class="hint">Si marcas días, sale solo esos días cada semana y quien lo cierre lo vuelve a ver la vez siguiente. Si eliges una app, el aviso lleva un enlace para abrirla (solo a quien tenga acceso).</div></div></form>';
 }
-function readNoticeForm(){ var fd = new FormData($('#mform')); var d = { text:(fd.get('text') || '').trim(), team:fd.get('team') || '', app:fd.get('app') || '', until:fd.get('until') || '' };
-  if (!d.text) { toast('Falta el texto'); return null; } if (!/^\d{4}-\d{2}-\d{2}$/.test(d.until)) { toast('Pon hasta qué día se ve'); return null; } return d; }
+function readNoticeForm(){ var fd = new FormData($('#mform')); var d = { text:(fd.get('text') || '').trim(), team:fd.get('team') || '', app:fd.get('app') || '', until:fd.get('until') || '', days:fd.getAll('days').map(Number) };
+  if (!d.text) { toast('Falta el texto'); return null; } if (d.team === '@app' && !d.app) { toast('Elige la app relacionada'); return null; }
+  if (!d.days.length && !/^\d{4}-\d{2}-\d{2}$/.test(d.until)) { toast('Pon hasta qué día se ve o marca qué días se repite'); return null; } return d; }
 function newNotice(){
-  openModal('<h2>Nuevo aviso</h2><div class="mut sm">Sale arriba en el inicio de quien elijas hasta la fecha que pongas.</div>' + noticeForm() + '<div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" type="button" id="msave">Publicar aviso</button></div>');
+  openModal('<h2>Nuevo aviso</h2><div class="mut sm">Sale arriba en el inicio de quien elijas, hasta una fecha o los días que marques.</div>' + noticeForm() + '<div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" type="button" id="msave">Publicar aviso</button></div>');
   $('#msave').onclick = function(){ var d = readNoticeForm(); if (!d) return; d.id = 'n' + Date.now(); NOTICES.unshift(d); DB.notice(d); closeModal(); toast('Aviso publicado'); render(); };
 }
 function editNotice(id){
   var n = NOTICES.filter(function(x){ return x.id === id; })[0]; if (!n) return;
   openModal('<h2>Editar aviso</h2>' + noticeForm(n) + '<div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" type="button" id="msave">Guardar</button></div>');
-  $('#msave').onclick = function(){ var d = readNoticeForm(); if (!d) return; n.text = d.text; n.team = d.team; n.app = d.app; n.until = d.until; DB.notice(n); closeModal(); toast('Guardado'); render(); };
+  $('#msave').onclick = function(){ var d = readNoticeForm(); if (!d) return; n.text = d.text; n.team = d.team; n.app = d.app; n.until = d.until; n.days = d.days; DB.notice(n); closeModal(); toast('Guardado'); render(); };
 }
 function removeNotice(id){
   var n = NOTICES.filter(function(x){ return x.id === id; })[0]; if (!n) return;
@@ -1401,7 +1418,10 @@ document.addEventListener('click', function(e){
   var lp = e.target.closest('[data-link-propose]'); if (lp) { proposeLink(lp.getAttribute('data-link-propose')); return; }
   var pok = e.target.closest('[data-prop-ok]'); if (pok) { acceptProp(pok.getAttribute('data-prop-ok')); return; }
   var pno = e.target.closest('[data-prop-no]'); if (pno) { rejectProp(pno.getAttribute('data-prop-no')); return; }
-  var ds = e.target.closest('[data-dismiss]'); if (ds) { var dp = prefsOf(viewer()); dp.dismissed.push(ds.getAttribute('data-dismiss')); savePrefs(); render(); toast('Aviso cerrado'); return; }
+  var ds = e.target.closest('[data-dismiss]'); if (ds) { var dp = prefsOf(viewer()), dn = NOTICES.filter(function(x){ return x.id === ds.getAttribute('data-dismiss'); })[0];
+    /* los cierres «solo por hoy» de días pasados ya no sirven: se limpian */
+    dp.dismissed = dp.dismissed.filter(function(k){ return k.indexOf('@') < 0 || k.slice(-10) === todayISO(); });
+    dp.dismissed.push(dn ? dismissKey(dn) : ds.getAttribute('data-dismiss')); savePrefs(); render(); toast(dn && repeats(dn) ? 'Aviso cerrado por hoy' : 'Aviso cerrado'); return; }
   var ne = e.target.closest('[data-notice-edit]'); if (ne) { editNotice(ne.getAttribute('data-notice-edit')); return; }
   var nr = e.target.closest('[data-notice-remove]'); if (nr) { removeNotice(nr.getAttribute('data-notice-remove')); return; }
   var le = e.target.closest('[data-link-edit]'); if (le) { editLink(le.getAttribute('data-link-edit')); return; }
