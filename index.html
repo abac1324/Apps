@@ -696,11 +696,11 @@ var SUPABASE_KEY = 'sb_publishable_Gd95X-ASA5kPEqLH6j107A_cGmgmH4h';
 
 /* ===== Datos de ejemplo (maqueta). En la app real se sustituyen al entrar por lo que devuelve Supabase ===== */
 var APPS = [
-  { id:'portfolio', name:'Portfolio Hub', short:'Portfolio Hub', desc:'Dashboard de cartera de los fondos: Fund Overview, Performance, Valuation, Sustainability y Risk.', url:'https://abac1324.github.io/Dashboard/', kind:'propia', icon:'chart-histogram', audience:'teams' },
-  { id:'rrhh', name:'RRHH · Evaluaciones', short:'RRHH', desc:'Evaluaciones de desempeño: cascada de junio y 360 de diciembre.', url:'https://abac1324.github.io/RRHH/', kind:'propia', icon:'users', audience:'all' },
-  { id:'staffing', name:'Staffing · Registro de horas', short:'Staffing', desc:'Previsión y horas reales por semana y proyecto. Capacidad del equipo.', url:'https://abac1324.github.io/Staffing/', kind:'propia', icon:'clock-hour-4', audience:'all' },
+  { id:'portfolio', name:'Portfolio Hub', short:'Portfolio Hub', desc:'Dashboard de cartera de los fondos', url:'https://abac1324.github.io/Dashboard/', kind:'propia', icon:'chart-histogram', audience:'teams' },
+  { id:'rrhh', name:'RRHH · Evaluaciones', short:'RRHH', desc:'Evaluaciones de desempeño', url:'https://abac1324.github.io/RRHH/', kind:'propia', icon:'users', audience:'all' },
+  { id:'staffing', name:'Staffing · Registro de horas', short:'Staffing', desc:'Registro de horas', url:'https://abac1324.github.io/Staffing/', kind:'propia', icon:'clock-hour-4', audience:'all' },
   /* Portal IA (Hugo, 11-dic-2026): artifact de Claude en la cuenta de Abac. Para abrirlo hace falta entrar en Claude con la cuenta de Abac. */
-  { id:'portal-ia', name:'Portal IA', short:'Portal IA', desc:'Herramientas de IA del equipo: automatizaciones, skills y prompts revisados, con los pasos para instalarlos.', url:'https://claude.ai/artifact/Jy243WUYzjt6KJ58d3T9bh', kind:'propia', icon:'sparkles', audience:'all' },
+  { id:'portal-ia', name:'Portal IA', short:'Portal IA', desc:'Herramientas de IA del equipo', url:'https://claude.ai/artifact/Jy243WUYzjt6KJ58d3T9bh', kind:'propia', icon:'sparkles', audience:'all' },
   /* Herramientas de fuera para todo el equipo (Hugo, 23-nov-2026). Factorial y Podio: ESTOY SUPONIENDO la dirección de entrada; confirmar. */
   { id:'factorial', name:'Factorial', short:'Factorial', desc:'', url:'https://app.factorialhr.com/', kind:'externa', icon:'calendar', audience:'all' },
   { id:'ecapital', name:'eCapital', short:'eCapital', desc:'', url:'https://abac.ecapital.es/', kind:'externa', icon:'coin', audience:'all' },
@@ -728,7 +728,7 @@ var USERS = [];
 var ICONS = ['chart-histogram','users','clock-hour-4','sparkles','calendar','coin','clipboard-list','database','briefcase','file-description','building','chart-pie','cloud','message','target','link','world','mail'];
 var TABS = [
   { id:'home', label:'Inicio', icon:'layout-grid', title:'Portal de Abac' },
-  { id:'apps', label:'Aplicaciones', icon:'apps', title:'Abac — Todas las aplicaciones' },
+  { id:'apps', label:'Aplicaciones', icon:'apps', title:'Aplicaciones' },
   { id:'people', label:'Personas', icon:'users-group', title:'Abac — Personas', admin:true, grp:'Administración' },
   { id:'notices', label:'Avisos', icon:'speakerphone', title:'Abac — Avisos', admin:true }
 ];
@@ -748,6 +748,9 @@ var PREFS = {};
 function loadPrefs(){ try { PREFS = JSON.parse(root.localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (e) { PREFS = {}; } }
 function savePrefs(){ if (REAL_MODE) { DB.prefs(); return true; } try { root.localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); return true; } catch (e) { return false; } }
 function prefsOf(u){ var p = PREFS[u.email]; if (!p) p = PREFS[u.email] = { pins:[], recent:[] }; p.pins = p.pins || []; p.recent = p.recent || []; p.dismissed = p.dismissed || []; return p; }
+/* Dominio propio (Hugo, 11-dic-2026): cuando el portal se abra en apps.abaccapital.com, los enlaces de abac1324.github.io pasan solos
+   a esa misma dirección. En GitHub no cambia nada, así que se puede publicar antes de tener el dominio. */
+function homeUrl(u){ return typeof location !== 'undefined' && location.host === 'apps.abaccapital.com' ? String(u || '').replace(/^https?:\/\/abac1324\.github\.io(?=\/|$)/i, location.origin) : u; }
 function hostOf(url){ var m = String(url).match(/^https?:\/\/([^\/?#]+)/i); return m ? m[1].replace(/^www\./, '') : url; }
 /* Solo direcciones web: si falta, se pone https://; se rechaza cualquier otra cosa (javascript:, mailto:…) */
 function normUrl(v){ v = String(v || '').trim(); if (!v) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
@@ -802,11 +805,11 @@ function daysText(n){ var d = (n.days || []).slice().sort(); if (!d.length) retu
 function forText(n){ if (n.team === '@app') { var a = appById(n.app); return 'Quien tenga ' + (a ? shortOf(a) : 'la app'); } var t = n.team ? teamById(n.team) : null; return t ? t.name : 'Todo Abac'; }
 function fmtExp(v){ return /^\d{4}-/.test(v || '') ? fmtDate(v) : (v || '—'); }
 function visibleApps(u){ return APPS.filter(function(a){ return canSee(u, a); }); }
-function currentTab(){ var u = viewer(); if (!TABS.some(function(t){ return t.id === STATE.tab && (!t.admin || u.admin); })) STATE.tab = 'home'; TABS[1].title = u.admin ? 'Abac — Gestionar aplicaciones' : 'Abac — Todas las aplicaciones'; return TABS.filter(function(t){ return t.id === STATE.tab; })[0]; }
+function currentTab(){ var u = viewer(); if (!TABS.some(function(t){ return t.id === STATE.tab && (!t.admin || u.admin); })) STATE.tab = 'home'; TABS[1].title = u.admin ? 'Abac — Gestionar aplicaciones' : 'Aplicaciones'; return TABS.filter(function(t){ return t.id === STATE.tab; })[0]; }
 
 /* Todo lo que una persona puede abrir: las apps de Abac que tiene asignadas y sus enlaces de «Mis apps» */
 function itemsOf(u){
-  return visibleApps(u).map(function(a){ return { id:'app:' + a.id, kind:'app', name:a.name, short:shortOf(a), url:a.url, icon:a.icon, sub:a.desc || hostOf(a.url) }; })
+  return visibleApps(u).map(function(a){ return { id:'app:' + a.id, kind:'app', name:a.name, short:shortOf(a), url:a.url, icon:a.icon, sub:pxTag(a) || hostOf(a.url) }; })
     .concat(myLinks(u).map(function(l){ return { id:'link:' + l.id, kind:'link', name:l.name, url:l.url, sub:hostOf(l.url) }; }));
 }
 function itemById(u, id){ return itemsOf(u).filter(function(i){ return i.id === id; })[0]; }
@@ -927,7 +930,7 @@ function appsAllHTML(){
     html += '<div class="card"' + (html ? ' style="margin-top:16px"' : '') + '><h3>' + esc(g[1]) + '<span class="r">' + list.length + '</span></h3><div class="mut sm" style="margin:-6px 0 8px">' + esc(g[2]) + '</div>' + list.map(function(a){
       var mine = canSee(u, a);
       return '<div class="approw' + (mine ? '' : ' nope') + '"><div class="appicon' + (a.kind === 'externa' ? ' ext' : '') + '">' + ic(a.icon) + '</div>' +
-        '<div class="info"><b>' + esc(a.name) + '</b><span>' + esc(a.desc || '') + '</span></div>' +
+        '<div class="info"><b>' + esc(pxName(a)) + '</b><span>' + esc(pxTag(a)) + '</span></div>' +
         (mine ? '<span class="pill ok">La tienes</span><a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-open="app:' + esc(a.id) + '">Abrir</a>'
               : '<span class="pill gray" title="Pídesela a un administrador">Sin acceso</span>') + '</div>'; }).join('') + '</div>';
   });
@@ -1079,7 +1082,7 @@ function paintStatus(){ document.querySelectorAll('[data-st]').forEach(function(
 function checkStatus(){
   var seen = {};
   APPS.forEach(function(a){
-    var url = a.url; if (seen[url] || !/^https:\/\/[^\/]+\.github\.io\//i.test(url)) return; seen[url] = 1;
+    var url = a.url; if (seen[url] || !(/^https:\/\/[^\/]+\.github\.io\//i.test(url) || url.indexOf(location.origin + '/') === 0)) return; seen[url] = 1;
     var same = location.origin === url.replace(/^(https:\/\/[^\/]+).*$/, '$1');
     fetch(url, { method:'HEAD', cache:'no-store', mode:'cors' }).then(function(r){
       STATUS[url] = r.ok ? { cls:'ok', tip:'Responde' } : { cls:'down', tip:'No responde (error ' + r.status + ')' }; paintStatus();
@@ -1239,11 +1242,11 @@ function loadAll(){
   ]).then(function(r){
     var w = r[0][0] || {}; ME = { email:w.correo, name:w.nombre || w.correo, position:w.puesto, team:w.equipo || '', admin:!!w.admin, member:!!w.miembro };
     if (!ME.member) return;
-    APPS = r[1].map(function(a){ return { id:a.id, name:a.name, short:a.short_name || '', desc:a.description, url:a.url, kind:a.kind, icon:a.icon, audience:a.active === false ? 'off' : (a.audience || 'teams'), sort:a.sort_order }; });
-    PROPOSALS = r[8].map(function(p){ return { id:p.id, email:p.email, name:p.name, url:p.url, why:p.why || '', status:p.status || 'pend' }; });
+    APPS = r[1].map(function(a){ return { id:a.id, name:a.name, short:a.short_name || '', desc:a.description, url:homeUrl(a.url), kind:a.kind, icon:a.icon, audience:a.active === false ? 'off' : (a.audience || 'teams'), sort:a.sort_order }; });
+    PROPOSALS = r[8].map(function(p){ return { id:p.id, email:p.email, name:p.name, url:homeUrl(p.url), why:p.why || '', status:p.status || 'pend' }; });
     TEAMS = r[2].map(function(t){ return { id:t.id, name:t.name, apps:r[3].filter(function(x){ return x.team_id === t.id; }).map(function(x){ return x.app_id; }) }; });
     NOTICES = r[4].map(function(n){ return { id:n.id, text:n.text, team:n.for_app ? '@app' : n.team_id || '', app:n.app_id || '', until:n.visible_until || '', days:n.weekdays || [] }; });
-    MYLINKS = {}; MYLINKS[ME.email] = r[5].map(function(l){ return { id:l.id, name:l.name, url:l.url }; });
+    MYLINKS = {}; MYLINKS[ME.email] = r[5].map(function(l){ return { id:l.id, name:l.name, url:homeUrl(l.url) }; });
     var pr = r[6][0] || {}; PREFS = {}; PREFS[ME.email] = { pins:pr.pins || [], recent:pr.recent || [], dismissed:pr.dismissed || [] };
     var mine = r[7].filter(function(m){ return m.email === ME.email; })[0] || {};
     if (!ME.admin) {
